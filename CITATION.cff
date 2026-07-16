@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Code and data for network percolation and generalized-edge closure analysis"
+message: "If you use this code or data, please cite the associated paper."
+type: software
+authors:
+  - family-names: "Wang"
+    given-names: "Linhan"
+  - family-names: "Du"
+    given-names: "Yimu"
+repository-code: "https://github.com/qwerwerv/Percolation-and-GECC-code"
+license: "MIT"
