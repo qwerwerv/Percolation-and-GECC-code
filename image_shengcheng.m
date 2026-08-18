@@ -40,43 +40,32 @@ GECC_2_err = [1.57315E-05 0.000303149 0.000399079 0.000450398 ...
               0.000476544 0.00048222 0.000471038 0.0004469 ...
               0.0004101 0.000367591 0.000321837];
 
+gap = qc_sim - qc_2;
+gap_err = qc_sim_err;
+
 %% ============================================================
-% Style: PNAS-like
+% Style
 % ============================================================
 
 fontName = 'Arial';
-
 fsTick   = 8.0;
 fsLabel  = 9.2;
 fsLegend = 7.5;
+fsPanel  = 15;   % <<< 原来是 11，现在放大到 15（可再微调这一个数字）
 
-lw_main = 1.35;
-lw_ref  = 1.05;
-lw_gecc = 1.30;
+lw_main = 1.35; lw_ref = 1.05; lw_gecc = 1.30;
+ms_main = 4.6; ms_gecc = 4.3; capSize = 2.0;
 
-ms_main = 4.6;
-ms_gecc = 4.3;
-capSize = 2.0;
+col_sim  = [0.05 0.05 0.05];
+col_tree = [0.58 0.58 0.58];
+col_1    = [0.63 0.39 0.13];
+col_2    = [0.76 0.24 0.12];
+col_gap  = [0.93 0.58 0.28];
 
-% ------------------------------------------------------------
-% Color strategy:
-% threshold curves = black/gray/warm colors
-% GECC curves      = blue/cyan colors
-% ------------------------------------------------------------
+col_gecc1 = [0.20 0.55 0.74];
+col_gecc2 = [0.08 0.25 0.55];
+col_gecc_area = [0.56 0.75 0.88];
 
-% Threshold colors
-col_sim  = [0.05 0.05 0.05];       % near black
-col_tree = [0.58 0.58 0.58];       % neutral gray
-col_1    = [0.63 0.39 0.13];       % muted brown/gold
-col_2    = [0.76 0.24 0.12];       % muted vermilion
-col_gap  = [0.93 0.58 0.28];       % soft orange
-
-% GECC colors
-col_gecc1 = [0.20 0.55 0.74];      % muted cyan-blue
-col_gecc2 = [0.08 0.25 0.55];      % deep blue
-col_gecc_area = [0.56 0.75 0.88];  % pale blue area
-
-% Axis and grid
 col_axis_left  = [0.10 0.10 0.10];
 col_axis_right = col_gecc2;
 grid_col       = [0.92 0.92 0.92];
@@ -87,146 +76,119 @@ grid_col       = [0.92 0.92 0.92];
 
 fig = figure('Color','w');
 fig.Units = 'centimeters';
-fig.Position = [2 2 14.2 8.0];
+fig.Position = [2 2 19.0 9.0];
 
-ax = axes(fig);
-hold(ax,'on');
-box(ax,'off');
+tl = tiledlayout(fig, 1, 2, 'TileSpacing','compact', 'Padding','compact');
+tl.OuterPosition = [0 0 1 0.88];
 
 %% ============================================================
-% Left y-axis: threshold predictions
+% Panel A
 % ============================================================
 
-yyaxis left
-hold on;
+axA = nexttile(tl,1);
+hold(axA,'on'); box(axA,'off');
 
-% Shaded second-order residual gap
+yyaxis(axA,'left'); hold on;
+
 x_gap = [x, fliplr(x)];
 y_gap = [qc_sim, fliplr(qc_2)];
+fill(x_gap, y_gap, col_gap, 'EdgeColor','none', 'FaceAlpha',0.13);
 
-p_gap = fill(x_gap, y_gap, col_gap, ...
-    'EdgeColor','none', ...
-    'FaceAlpha',0.13);
+p_tree = plot(x, qc_tree, '--', 'Color', col_tree, 'LineWidth', lw_ref);
+p_1    = plot(x, qc_1, '--', 'Color', col_1, 'LineWidth', lw_ref);
+p_2    = plot(x, qc_2, 'd-', 'Color', col_2, ...
+    'MarkerFaceColor',[0.98 0.86 0.78], 'MarkerEdgeColor',col_2, ...
+    'LineWidth',lw_main, 'MarkerSize',ms_main);
+p_sim  = errorbar(x, qc_sim, qc_sim_err, 'o-', 'Color',col_sim, ...
+    'MarkerFaceColor',col_sim, 'MarkerEdgeColor',col_sim, ...
+    'LineWidth',lw_main, 'MarkerSize',ms_main, 'CapSize',capSize);
 
-% Tree-like prediction
-p_tree = plot(x, qc_tree, '--', ...
-    'Color', col_tree, ...
-    'LineWidth', lw_ref);
-
-% First-order prediction
-p_1 = plot(x, qc_1, '--', ...
-    'Color', col_1, ...
-    'LineWidth', lw_ref);
-
-% Second-order prediction
-p_2 = plot(x, qc_2, 'd-', ...
-    'Color', col_2, ...
-    'MarkerFaceColor',[0.98 0.86 0.78], ...
-    'MarkerEdgeColor',col_2, ...
-    'LineWidth',lw_main, ...
-    'MarkerSize',ms_main);
-
-% Simulation with error bars
-p_sim = errorbar(x, qc_sim, qc_sim_err, 'o-', ...
-    'Color',col_sim, ...
-    'MarkerFaceColor',col_sim, ...
-    'MarkerEdgeColor',col_sim, ...
-    'LineWidth',lw_main, ...
-    'MarkerSize',ms_main, ...
-    'CapSize',capSize);
-
-ylabel('Percolation threshold', ...
-    'FontName',fontName, ...
-    'FontSize',fsLabel, ...
+ylabel('Percolation threshold', 'FontName',fontName, 'FontSize',fsLabel, ...
     'Color',col_axis_left);
+ylim([0 0.42]); yticks(0:0.1:0.4);
+axA.YColor = col_axis_left;
 
-ylim([0.10 0.42]);
-yticks(0.1:0.1:0.4);
+yyaxis(axA,'right'); hold on;
+area(x, GECC_2, 'FaceColor', col_gecc_area, 'FaceAlpha',0.12, 'EdgeColor','none');
+p_gecc1 = errorbar(x, GECC_1, GECC_1_err, 's-', 'Color', col_gecc1, ...
+    'MarkerFaceColor',[0.86 0.94 0.98], 'MarkerEdgeColor',col_gecc1, ...
+    'LineWidth',lw_gecc, 'MarkerSize',ms_gecc, 'CapSize',capSize);
+p_gecc2 = errorbar(x, GECC_2, GECC_2_err, 'o-', 'Color', col_gecc2, ...
+    'MarkerFaceColor',col_gecc2, 'MarkerEdgeColor',col_gecc2, ...
+    'LineWidth',lw_gecc, 'MarkerSize',ms_gecc, 'CapSize',capSize);
 
-ax.YColor = col_axis_left;
+ylabel('GECC', 'FontName',fontName, 'FontSize',fsLabel, 'Color',col_axis_right);
+ylim([0 0.68]); yticks(0:0.2:0.6);
+axA.YColor = col_axis_right;
 
-%% ============================================================
-% Right y-axis: GECC
-% ============================================================
+xlabel(axA, 'Conversion parameter \phi', 'Interpreter','tex', ...
+    'FontName',fontName, 'FontSize',fsLabel);
+xlim(axA, [-0.03 1.03]); xticks(axA, 0:0.2:1);
 
-yyaxis right
-hold on;
-
-% Subtle GECC area, assigned to GECC(2)
-p_gecc_area = area(x, GECC_2, ...
-    'FaceColor', col_gecc_area, ...
-    'FaceAlpha',0.12, ...
-    'EdgeColor','none');
-
-% GECC^{(1)} curve with error bars
-p_gecc1 = errorbar(x, GECC_1, GECC_1_err, 's-', ...
-    'Color', col_gecc1, ...
-    'MarkerFaceColor',[0.86 0.94 0.98], ...
-    'MarkerEdgeColor',col_gecc1, ...
-    'LineWidth',lw_gecc, ...
-    'MarkerSize',ms_gecc, ...
-    'CapSize',capSize);
-
-% GECC^{(2)} curve with error bars
-p_gecc2 = errorbar(x, GECC_2, GECC_2_err, 'o-', ...
-    'Color', col_gecc2, ...
-    'MarkerFaceColor',col_gecc2, ...
-    'MarkerEdgeColor',col_gecc2, ...
-    'LineWidth',lw_gecc, ...
-    'MarkerSize',ms_gecc, ...
-    'CapSize',capSize);
-
-ylabel('GECC', ...
-    'FontName',fontName, ...
-    'FontSize',fsLabel, ...
-    'Color',col_axis_right);
-
-ylim([0 0.68]);
-yticks(0:0.2:0.6);
-
-ax.YColor = col_axis_right;
-
-%% ============================================================
-% Axes and ticks
-% ============================================================
-
-xlabel('Motif parameter \phi', ...
-    'Interpreter','tex', ...
-    'FontName',fontName, ...
-    'FontSize',fsLabel);
-
-xlim([-0.03 1.03]);
-xticks(0:0.2:1);
-
-set(ax, ...
-    'FontName',fontName, ...
-    'FontSize',fsTick, ...
-    'LineWidth',0.75, ...
-    'TickDir','out', ...
-    'TickLength',[0.013 0.013], ...
-    'Layer','top', ...
+set(axA, 'FontName',fontName, 'FontSize',fsTick, 'LineWidth',0.75, ...
+    'TickDir','out', 'TickLength',[0.013 0.013], 'Layer','top', ...
     'XColor',[0.10 0.10 0.10]);
+axA.YGrid = 'on'; axA.XGrid = 'off';
+axA.GridColor = grid_col; axA.GridAlpha = 0.35;
 
-% Light grid only on y direction
-ax.YGrid = 'on';
-ax.XGrid = 'off';
-ax.GridColor = grid_col;
-ax.GridAlpha = 0.35;
+text(axA, -0.16, 1.06, 'A', 'Units','normalized', ...
+    'FontName',fontName, 'FontSize',fsPanel, 'FontWeight','bold');
 
 %% ============================================================
-% Legend: PNAS-like compact top legend
+% Panel B
 % ============================================================
 
-yyaxis left
+axB = nexttile(tl,2);
+hold(axB,'on'); box(axB,'off');
 
-lgd = legend([p_sim, p_tree, p_1, p_2, p_gecc1, p_gecc2], ...
+errorbar(GECC_2, gap, gap_err, gap_err, GECC_2_err, GECC_2_err, 'o-', ...
+    'Color', col_gecc2, 'MarkerFaceColor', col_gecc2, ...
+    'MarkerEdgeColor', col_gecc2, 'LineWidth', lw_main, ...
+    'MarkerSize', ms_main+0.5, 'CapSize', capSize);
+
+xlabel(axB, 'GECC^{(2)}', 'Interpreter','tex', ...
+    'FontName',fontName, 'FontSize',fsLabel);
+
+ylabel(axB, '$|q_c^{\mathrm{sim}} - q_c^{(2)}|$', 'Interpreter','latex', ...
+    'FontName',fontName, 'FontSize',fsLabel);
+
+set(axB, 'FontName',fontName, 'FontSize',fsTick, 'LineWidth',0.75, ...
+    'TickDir','out', 'TickLength',[0.013 0.013], 'Layer','top', ...
+    'XColor',[0.10 0.10 0.10], 'YColor',[0.10 0.10 0.10]);
+axB.YGrid = 'on'; axB.XGrid = 'off';
+axB.GridColor = grid_col; axB.GridAlpha = 0.35;
+
+text(axB, -0.16, 1.06, 'B', 'Units','normalized', ...
+    'FontName',fontName, 'FontSize',fsPanel, 'FontWeight','bold');
+
+%% ============================================================
+% Legend: independent axis, pulled back closer to the panels
+% ============================================================
+
+lgdAx = axes(fig, 'Position',[0 0.885 1 0.09], 'Visible','off');
+hold(lgdAx,'on');
+
+h_sim  = plot(lgdAx, nan, nan, 'o-', 'Color',col_sim, ...
+    'MarkerFaceColor',col_sim, 'MarkerEdgeColor',col_sim, ...
+    'LineWidth',lw_main, 'MarkerSize',ms_main);
+h_tree = plot(lgdAx, nan, nan, '--', 'Color',col_tree, 'LineWidth',lw_ref);
+h_1    = plot(lgdAx, nan, nan, '--', 'Color',col_1, 'LineWidth',lw_ref);
+h_2    = plot(lgdAx, nan, nan, 'd-', 'Color',col_2, ...
+    'MarkerFaceColor',[0.98 0.86 0.78], 'MarkerEdgeColor',col_2, ...
+    'LineWidth',lw_main, 'MarkerSize',ms_main);
+h_gecc1 = plot(lgdAx, nan, nan, 's-', 'Color',col_gecc1, ...
+    'MarkerFaceColor',[0.86 0.94 0.98], 'MarkerEdgeColor',col_gecc1, ...
+    'LineWidth',lw_gecc, 'MarkerSize',ms_gecc);
+h_gecc2 = plot(lgdAx, nan, nan, 'o-', 'Color',col_gecc2, ...
+    'MarkerFaceColor',col_gecc2, 'MarkerEdgeColor',col_gecc2, ...
+    'LineWidth',lw_gecc, 'MarkerSize',ms_gecc);
+
+lgd = legend(lgdAx, [h_sim, h_tree, h_1, h_2, h_gecc1, h_gecc2], ...
     {'Simulation', 'Tree-like', 'First order', 'Second order', ...
      'GECC^{(1)}', 'GECC^{(2)}'}, ...
-    'Location','northoutside', ...
     'Orientation','horizontal', ...
-    'Box','off', ...
-    'FontSize',fsLegend);
-
+    'Box','off', 'FontSize',fsLegend, 'NumColumns',6, ...
+    'Location','north');
 lgd.ItemTokenSize = [12 7];
 
 %% ============================================================
